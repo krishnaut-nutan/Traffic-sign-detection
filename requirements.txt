@@ -1,6 +1,6 @@
 streamlit==1.32.0
 streamlit-webrtc==0.47.0
-tensorflow==2.15.0
+tensorflow>=2.16.0  # Newer version of TensorFlow
 opencv-python==4.8.1.78
 numpy==1.26.0
-protobuf==3.20.1
+protobuf>=3.20.3,<5
