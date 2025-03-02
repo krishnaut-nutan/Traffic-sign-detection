@@ -5,7 +5,11 @@ import cv2
 from streamlit_webrtc import webrtc_streamer, VideoTransformerBase
 
 # Load your trained traffic sign model
-model = load_model('trafic_signs.keras')
+try:
+    model = load_model('trafic_signs.keras')
+except TypeError as e:
+    st.error(f"Error loading model: {e}")
+    st.stop()
 
 # Define traffic sign labels
 class_labels = ['Ahead Only', 'All vehicles prohibited', 'Be careful in winter', 'Children', 
