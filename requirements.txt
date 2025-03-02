@@ -1,10 +1,6 @@
-transformers==4.30.0         
-datasets==2.12.0             
-torch==2.0.1                 
-tensorflow==2.11.0           
-streamlit           
-opencv-python==4.6.0.66     
-streamlit-webrtc==0.45.0     
-Pillow==9.2.0               
-numpy==1.23.5          
-keras==2.11.0
+streamlit==1.32.0
+streamlit-webrtc==0.47.0
+tensorflow==2.15.0
+opencv-python==4.8.1.78
+numpy==1.26.0
+protobuf==3.20.1
