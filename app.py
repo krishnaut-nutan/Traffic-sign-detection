@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-model = load_model('cnn_model.h5')
+model = load_model('trafic_signs.keras')
 
 def process_image(img):
     img = img.convert('RGB')  
