@@ -1,64 +1,81 @@
 import streamlit as st
 from tensorflow.keras.models import load_model
+from PIL import Image
 import numpy as np
-import cv2
-from streamlit_webrtc import webrtc_streamer, VideoTransformerBase
+import matplotlib.pyplot as plt
+import seaborn as sns
 
-# Load your trained traffic sign model
-try:
-    model = load_model('trafic_signs.keras')
-except TypeError as e:
-    st.error(f"Error loading model: {e}")
-    st.stop()
+model = load_model('cnn_model.h5')
 
-# Define traffic sign labels
-class_labels = ['Ahead Only', 'All vehicles prohibited', 'Be careful in winter', 'Children', 
-                'Crossroads', 'Curve to left', 'Curve to right', 'Cycle Route', 'Double curve',
-                'End of Truck Overtaking Prohibition', 'End of a Speed Limit 80', 'Give way',
-                'No Entry', 'No overtaking', 'No overtaking by trucks', 'No parking', 
-                'No passing vehicles over 3.5 tons', 'No pedestrians', 'No trucks', 
-                'Other Hazards', 'Pass onto left', 'Pass onto right', 'Priority Road', 
-                'Proceed straight or turn left', 'Proceed straight or turn right', 
-                'Road Narrows Near Side', 'Roadworks', 'Roundabout', 'Slippery Road', 
-                'Speed Limit 100', 'Speed Limit 120', 'Speed Limit 20', 'Speed Limit 30', 
-                'Speed Limit 50', 'Speed Limit 60', 'Speed Limit 70', 'Speed Limit 80', 
-                'Stop', 'Traffic lights', 'Turn left ahead', 'Turn right ahead', 
-                'Uneven Road', 'Wild animals']
+def process_image(img):
+    img = img.convert('RGB')  
+    img = img.resize((32, 32)) 
+    img = np.array(img)  
+    img = img / 255.0  
+    img = np.expand_dims(img, axis=0) 
+    return img
 
-# Define the video transformer class
-class VideoTransformer(VideoTransformerBase):
-    def __init__(self):
-        self.model = model
 
-    def transform(self, frame):
-        img = frame.to_ndarray(format="bgr")
+class_names = ['Speed Limit 20', 'Speed Limit 30', 'Speed Limit 50', 'Speed Limit 60', 'Speed Limit 70', 'Speed Limit 80',
+               'End of a Speed Limit 80', 'Speed Limit 100', 'Speed Limit 120', 'Speed Limit 100', 'No overtaking by trucks',
+               'Crossroads', 'Priority Road', 'Give way', 'Stop', 'All vehicles prohibited in both directions', 'No trucks',
+               'No Entry', 'Other Hazards', 'Curve to left', 'Curve to right', 'Double curve, first to the left', 'Uneven Road', 
+               'Slippery Road', 'Road Narrows Near Side', 'Roadworks', 'Traffic lights', 'No pedestrians', 'Children', 'Cycle Route',
+               'Be careful in winter', 'Wild animals', 'No parking', 'Turn right ahead', 'Turn left ahead', 'Ahead Only',
+               'Proceed straight or turn right', 'Proceed straight or turn left', 'Pass onto right', 'Pass onto left',
+               'Roundabout', 'No overtaking', 'End of Truck Overtaking Prohibition']
 
-        # Preprocess image (resize to model input size)
-        processed_image = self.preprocess_image(img)
-
-        # Predict the traffic sign
-        prediction = self.model.predict(processed_image)
-        predicted_class = np.argmax(prediction, axis=1)[0]
-
-        # Overlay prediction on the video
-        cv2.putText(img, f'{class_labels[predicted_class]}', (10, 50),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2, cv2.LINE_AA)
-
-        return img
-
-    def preprocess_image(self, image):
-        image = cv2.resize(image, (32, 32))  # Resize to match model input size
-        image = image / 255.0  # Normalize pixel values
-        return np.expand_dims(image, axis=0)  # Expand dims for model input
-
-# Streamlit UI
 st.title("Traffic Sign Detection 🚦")
-st.write("Point your phone camera at a traffic sign!")
+st.write('Upload a traffic sign image and the model will detect it.')
 
-webrtc_streamer(
-    key="traffic_sign_detection",
-    video_transformer_factory=VideoTransformer,
-    media_stream_constraints={
-        "video": {"facingMode": "environment"}  
-    },
-)
+img = st.file_uploader('Select an image', type=['jpg', 'jpeg', 'png'])
+
+
+if img is not None:
+    img = Image.open(img)
+    st.image(img, caption='Uploaded Image')
+
+    image = process_image(img)
+
+    predictions = model.predict(image)
+    predicted_class = np.argmax(predictions)  
+    predicted_prob = predictions[0][predicted_class]  
+
+    st.subheader(f"Prediction: {class_names[predicted_class]}")
+    st.write(f"Confidence: {predicted_prob * 100:.2f}%")
+
+     st.write("Prediction Probabilities for Each Class:")
+    probabilities = predictions[0]
+    prob_dict = {class_names[i]: probabilities[i] for i in range(len(class_names))}
+    
+    # Plot settings
+    sns.set(style="white")  # Clean style with no grid background
+
+    # Create the figure
+    fig, ax = plt.subplots(figsize=(12, 8))  # Adjust figure size for better readability
+
+    # Plot the bar chart
+    ax.bar(list(prob_dict.keys()), list(prob_dict.values()), color='#197339', edgecolor='black')
+    ax.set_ylabel('Probability', fontsize=14)
+    ax.set_title('Prediction Probabilities for Each Class', fontsize=20)
+
+    # Rotate x-axis labels for better readability
+    plt.xticks(rotation=90, ha='right', fontsize=15)
+
+    # Annotate bars with percentage values
+    for index, value in enumerate(prob_dict.values()):
+        ax.text(index, value, f'{value * 100:.0f}%', va='bottom', ha='center', fontsize=10)
+
+    # Remove background grid and spines
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['left'].set_visible(False)
+    ax.spines['bottom'].set_visible(False)
+    ax.grid(False)
+
+    # Adjust layout to prevent clipping
+    fig.tight_layout()
+
+    # Display the plot in Streamlit
+    st.pyplot(fig)
+    
