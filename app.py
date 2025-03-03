@@ -44,7 +44,7 @@ if img is not None:
     st.subheader(f"Prediction: {class_names[predicted_class]}")
     st.write(f"Confidence: {predicted_prob * 100:.2f}%")
 
-     st.write("Prediction Probabilities for Each Class:")
+    st.write("Prediction Probabilities for Each Class:")
     probabilities = predictions[0]
     prob_dict = {class_names[i]: probabilities[i] for i in range(len(class_names))}
     
