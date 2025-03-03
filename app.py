@@ -4,7 +4,7 @@ from PIL import Image
 import numpy as np
 
 # Load the model
-model = load_model('trafic_signs.keras')
+model = load_model('trafic_signs.h5')
 
 # Class names
 class_names = ["Speed Limit 20", "Speed Limit 30", "Speed Limit 50", "Speed Limit 60", "Speed Limit 70", "Speed Limit 80", 
@@ -51,12 +51,3 @@ if img is not None:
     st.subheader("Prediction Results")
     st.write(f"**Predicted Class:** {class_names[predicted_class]}")
     st.write(f"**Confidence:** {predicted_prob * 100:.2f}%")
-
-    # Optional: Display actual class (if known)
-    actual_class = st.selectbox("Select the actual class (if known)", class_names)
-    if actual_class:
-        st.write(f"**Actual Class:** {actual_class}")
-        if actual_class == class_names[predicted_class]:
-            st.success("✅ Prediction is correct!")
-        else:
-            st.error("❌ Prediction is incorrect.")
