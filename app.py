@@ -3,7 +3,7 @@ from tensorflow.keras.models import load_model
 from PIL import Image
 import numpy as np
 
-model = load_model('trafic_signs.h5')
+model = load_model('trafic_signs.keras')
 
 class_names = ["Speed Limit 20", "Speed Limit 30", "Speed Limit 50", "Speed Limit 60", "Speed Limit 70", "Speed Limit 80", 
                "End of a Speed Limit 80", "Speed Limit 100", "Speed Limit 120", "No overtaking by trucks", 
